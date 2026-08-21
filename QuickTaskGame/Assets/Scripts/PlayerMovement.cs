@@ -29,10 +29,10 @@ public class PlayerMovement : MonoBehaviour
         if (Keyboard.current.wKey.isPressed)
             horizontal = 1f;
 
-        if (Keyboard.current.dKey.isPressed)
+        if (Keyboard.current.aKey.isPressed)
             vertical = 1f;
 
-        if (Keyboard.current.aKey.isPressed)
+        if (Keyboard.current.dKey.isPressed)
             vertical = -1f;
 
         // Movement relative to the player's rotation
