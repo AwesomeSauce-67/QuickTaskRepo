@@ -6,12 +6,25 @@ public class PlayerMovement : MonoBehaviour
     public float moveSpeed = 5f;
     public float jumpForce = 7f;
 
+    [Header("Jump Sound")]
+    public AudioClip jumpSound;
+    public float jumpVolume = 1f;
+
     private Rigidbody rb;
-    private bool isGrounded;
+    private AudioSource audioSource;
+
+    private int groundContacts = 0;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+
+        audioSource = GetComponent<AudioSource>();
+
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
     }
 
     void Update()
@@ -19,7 +32,7 @@ public class PlayerMovement : MonoBehaviour
         if (Keyboard.current == null)
             return;
 
-        // Get keyboard input
+        // Movement
         float horizontal = 0f;
         float vertical = 0f;
 
@@ -35,7 +48,6 @@ public class PlayerMovement : MonoBehaviour
         if (Keyboard.current.dKey.isPressed)
             vertical = -1f;
 
-        // Movement relative to the player's rotation
         Vector3 movement =
             transform.right * horizontal +
             transform.forward * vertical;
@@ -45,10 +57,24 @@ public class PlayerMovement : MonoBehaviour
         transform.position += movement * moveSpeed * Time.deltaTime;
 
         // Jump
-        if (Keyboard.current.spaceKey.wasPressedThisFrame && isGrounded)
+        if (Keyboard.current.spaceKey.wasPressedThisFrame && groundContacts > 0)
         {
+            // Clear downward velocity before jumping
+            rb.linearVelocity = new Vector3(
+                rb.linearVelocity.x,
+                0f,
+                rb.linearVelocity.z
+            );
+
             rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
-            isGrounded = false;
+
+            // Play jump sound
+            if (jumpSound != null)
+            {
+                audioSource.PlayOneShot(jumpSound, jumpVolume);
+            }
+
+            groundContacts = 0;
         }
     }
 
@@ -56,7 +82,15 @@ public class PlayerMovement : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Ground"))
         {
-            isGrounded = true;
+            foreach (ContactPoint contact in collision.contacts)
+            {
+                // Make sure we're touching the top of the ground
+                if (contact.normal.y > 0.5f)
+                {
+                    groundContacts++;
+                    break;
+                }
+            }
         }
     }
 
@@ -64,7 +98,14 @@ public class PlayerMovement : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Ground"))
         {
-            isGrounded = false;
+            foreach (ContactPoint contact in collision.contacts)
+            {
+                if (contact.normal.y > 0.5f)
+                {
+                    groundContacts = Mathf.Max(0, groundContacts - 1);
+                    break;
+                }
+            }
         }
     }
 }

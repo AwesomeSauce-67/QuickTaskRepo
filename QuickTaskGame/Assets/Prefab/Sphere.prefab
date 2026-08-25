@@ -125,4 +125,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 85f4ad2d20d182646812cad356eb3071, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PushObstacle
+  speed: 20
+  lifetime: 5
   pushForce: 10
